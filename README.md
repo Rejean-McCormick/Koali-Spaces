@@ -90,3 +90,9 @@ Use **Koali Spaces** for product/UI/repository naming. Use `koa_spaces` only whe
 Koali Spaces intentionally supports removable products. The integrated shell discovers only modules/products that are enabled by the active Space and backed by admitted manifests. A product such as Orgo or Konnaxion can expose a standalone application entry point and also publish an integrated manifest. Removing one product removes its manifest contribution; it must not require source edits to unrelated product interfaces.
 
 The current contract remains backward compatible: manifests without `surface_profiles` are treated as one synthetic `control` surface using their existing home route, sidebar and topbar widgets.
+
+<!-- koa-facet-consumer:begin -->
+## Shared visual identity
+
+[Facet integration profile](docs/facet-integration.md) · [Central Facet Design Definition](https://github.com/Rejean-McCormick/kOA-UI_Design-Definition). Documentation Pages is pending approval and deployment; the existing application is unchanged.
+<!-- koa-facet-consumer:end -->
