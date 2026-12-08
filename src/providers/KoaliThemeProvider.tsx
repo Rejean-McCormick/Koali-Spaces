@@ -3,6 +3,7 @@
 import { App as AntdApp, ConfigProvider, theme as antdTheme } from 'antd';
 import { useInsertionEffect, type PropsWithChildren } from 'react';
 import type { EffectiveAppearance } from '@/lib/presentation-preferences';
+import { facetAntdConfig, facetAppearance } from '@/design/facet/adapters/react/FacetAntd';
 import type { InterfaceTheme } from '@/types/contracts';
 
 function componentSizeForDensity(density: EffectiveAppearance['density']) {
@@ -17,6 +18,7 @@ function cssValue(value: string | number) {
 
 function KoaliSemanticTokenBridge({ appearance }: { appearance: EffectiveAppearance }) {
   const { token } = antdTheme.useToken();
+  const material = facetAppearance.themes[appearance.resolvedMode];
 
   useInsertionEffect(() => {
     const root = document.documentElement;
@@ -29,11 +31,12 @@ function KoaliSemanticTokenBridge({ appearance }: { appearance: EffectiveAppeara
       '--koali-color-border': token.colorBorder,
       '--koali-color-border-secondary': token.colorBorderSecondary,
       '--koali-shadow-floating': token.boxShadowSecondary,
-      '--koali-shadow-surface': token.boxShadowSecondary,
+      '--koali-shadow-surface': material.facetShadow,
       '--koali-surface-radius': cssValue(token.borderRadius),
     };
 
     root.dataset.koaliColorScheme = appearance.resolvedMode;
+    root.dataset.koaTheme = appearance.resolvedMode;
     root.dataset.koaliSurfaceStyle = appearance.surfaceStyle;
     root.dataset.koaliDensity = appearance.density;
     root.dataset.koaliAccent = appearance.accent;
@@ -42,6 +45,7 @@ function KoaliSemanticTokenBridge({ appearance }: { appearance: EffectiveAppeara
 
     return () => {
       delete root.dataset.koaliColorScheme;
+      delete root.dataset.koaTheme;
       delete root.dataset.koaliSurfaceStyle;
       delete root.dataset.koaliDensity;
       delete root.dataset.koaliAccent;
@@ -54,6 +58,7 @@ function KoaliSemanticTokenBridge({ appearance }: { appearance: EffectiveAppeara
     appearance.density,
     appearance.resolvedMode,
     appearance.surfaceStyle,
+    material.facetShadow,
     token.borderRadius,
     token.boxShadowSecondary,
     token.colorBgContainer,
@@ -69,29 +74,13 @@ function KoaliSemanticTokenBridge({ appearance }: { appearance: EffectiveAppeara
 }
 
 export default function KoaliThemeProvider({
-  theme,
   appearance,
   children,
 }: PropsWithChildren<{ theme: InterfaceTheme | null; appearance: EffectiveAppearance }>) {
-  const borderRadius = Number(theme?.framework_mapping?.['antd.borderRadius'] ?? 8);
-  const safeBorderRadius = Number.isFinite(borderRadius) ? borderRadius : 8;
-
   return (
     <ConfigProvider
       componentSize={componentSizeForDensity(appearance.density)}
-      theme={{
-        algorithm:
-          appearance.resolvedMode === 'dark'
-            ? antdTheme.darkAlgorithm
-            : antdTheme.defaultAlgorithm,
-        cssVar: true,
-        hashed: false,
-        token: {
-          colorPrimary: appearance.accentColor,
-          colorInfo: appearance.accentColor,
-          borderRadius: safeBorderRadius,
-        },
-      }}
+      theme={facetAntdConfig(antdTheme, appearance.resolvedMode, appearance.density)}
     >
       <KoaliSemanticTokenBridge appearance={appearance} />
       <AntdApp>{children}</AntdApp>

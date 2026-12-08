@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import '@/design/facet/dist/tokens.css';
+import '@/design/facet/components/facet-workspace.css';
+import '@/design/facet/components/facet-shared.css';
 import './globals.css';
 import GlobalShell from '@/components/shell/GlobalShell';
 import { LocalizationProvider } from '@/providers/LocalizationProvider';
@@ -21,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const initialShellState = await readServerShellState();
 
   return (
-    <html lang="fr-CA" suppressHydrationWarning>
+    <html lang="fr-CA" className="koa-facet-workspace" suppressHydrationWarning>
       <head>
         <script id="koali-appearance-boot" dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
       </head>

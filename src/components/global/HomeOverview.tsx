@@ -62,7 +62,7 @@ export default function HomeOverview() {
                   className="koali-module-card-link"
                   aria-label={`${t('home.open_application', 'Ouvrir')} ${publicLabel(state.active_space, manifest)}`}
                 >
-                  <Card className={`koali-module-card is-${health.state}`} hoverable>
+                  <Card className={`koali-module-card facet-workspace-module-card is-${health.state}`} hoverable>
                     <div className="koali-module-card-header">
                       <Typography.Text strong className="koali-module-card-title">
                         {publicLabel(state.active_space, manifest)}

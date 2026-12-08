@@ -1,18 +1,17 @@
 :root {
-  color-scheme: light;
-  --koali-accent: #1e6864;
+  --koali-accent: var(--koa-brand-primary);
 
   /* Boot-only fallbacks. KoaliThemeProvider replaces the semantic aliases
      with the active Ant Design tokens before normal client paint. */
-  --koali-boot-bg-layout: #f5f1ea;
-  --koali-boot-bg-container: #ffffff;
-  --koali-boot-bg-subtle: #f8faf9;
-  --koali-boot-text: #1e2524;
-  --koali-boot-text-secondary: #66706e;
-  --koali-boot-border: #d9dfdd;
-  --koali-boot-border-secondary: #e5e7eb;
-  --koali-boot-shadow-floating: 0 2px 12px rgba(0, 0, 0, 0.18);
-  --koali-boot-shadow-surface: 0 2px 10px rgba(31, 41, 55, 0.10);
+  --koali-boot-bg-layout: var(--koa-canvas);
+  --koali-boot-bg-container: var(--koa-surface);
+  --koali-boot-bg-subtle: var(--koa-raised);
+  --koali-boot-text: var(--koa-text);
+  --koali-boot-text-secondary: var(--koa-muted);
+  --koali-boot-border: var(--koa-control-line);
+  --koali-boot-border-secondary: var(--koa-line);
+  --koali-boot-shadow-floating: var(--koa-facet-float);
+  --koali-boot-shadow-surface: var(--koa-facet-shadow);
 
   --koali-color-bg-layout: var(--koali-boot-bg-layout);
   --koali-color-bg-container: var(--koali-boot-bg-container);
@@ -29,37 +28,10 @@
   --koali-surface-border-width: 1px;
   --koali-surface-shadow: none;
   --koali-surface-bg: var(--koali-color-bg-container);
-  --koali-surface-radius: 8px;
-  --koali-motion-duration: 120ms;
+  --koali-surface-radius: var(--koa-facet-control-radius);
+  --koali-motion-duration: var(--koa-motion-fast);
 }
 
-:root[data-koali-color-scheme='dark'] {
-  color-scheme: dark;
-  --koali-boot-bg-layout: #101413;
-  --koali-boot-bg-container: #181d1c;
-  --koali-boot-bg-subtle: #141918;
-  --koali-boot-text: #f0f4f3;
-  --koali-boot-text-secondary: #aab4b2;
-  --koali-boot-border: #36403e;
-  --koali-boot-border-secondary: #293230;
-  --koali-boot-shadow-floating: 0 4px 18px rgba(0, 0, 0, 0.42);
-  --koali-boot-shadow-surface: 0 4px 16px rgba(0, 0, 0, 0.26);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-koali-color-scheme]) {
-    color-scheme: dark;
-    --koali-boot-bg-layout: #101413;
-    --koali-boot-bg-container: #181d1c;
-    --koali-boot-bg-subtle: #141918;
-    --koali-boot-text: #f0f4f3;
-    --koali-boot-text-secondary: #aab4b2;
-    --koali-boot-border: #36403e;
-    --koali-boot-border-secondary: #293230;
-    --koali-boot-shadow-floating: 0 4px 18px rgba(0, 0, 0, 0.42);
-    --koali-boot-shadow-surface: 0 4px 16px rgba(0, 0, 0, 0.26);
-  }
-}
 
 :root[data-koali-density='compact'] {
   --koali-shell-height: 56px;
@@ -190,7 +162,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 .koa-frame-immersive .koa-main-surface { min-height: 100vh; min-height: 100dvh; padding: 0; }
 
 .koali-application-host {
-  --koali-surface-accent: var(--koali-accent, var(--ant-color-primary, #1e6864));
+  --koali-surface-accent: var(--koali-accent, var(--ant-color-primary, var(--koa-brand-primary)));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -363,7 +335,7 @@ body {
 
 .koa-module-selector-chevron {
   color: var(--koali-color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .koa-module-dropdown-item {
@@ -379,7 +351,7 @@ body {
 
 .koa-module-optional-label {
   color: var(--koali-color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: .04em;
 }
@@ -433,9 +405,7 @@ body {
 }
 
 .koa-main-surface {
-  background:
-    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--koali-accent) 5%, transparent), transparent 30%),
-    var(--koali-color-bg-layout);
+  background: var(--koali-color-bg-layout);
 }
 
 .koali-page-shell {
@@ -459,7 +429,7 @@ body {
 
 .koali-page-title.ant-typography {
   margin: 0 0 4px !important;
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: var(--koa-facet-title);
   letter-spacing: -.025em;
 }
 
@@ -494,7 +464,7 @@ body {
 }
 
 .koali-module-card-link:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--koali-accent) 26%, transparent);
+  box-shadow: 0 0 0 2px var(--koa-focus);
 }
 
 .koali-module-card {
@@ -541,14 +511,13 @@ body {
 .koali-module-card-footer {
   justify-content: flex-end;
   padding-top: 10px;
-  border-top: 1px solid var(--koali-color-border-secondary);
 }
 
 .koali-module-card-cta {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: var(--koali-accent);
+  color: var(--koa-focus);
   font-weight: 600;
 }
 
@@ -557,7 +526,7 @@ body {
 }
 
 .koali-application-host {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), var(--koali-surface-shadow);
+  box-shadow: var(--koali-surface-shadow);
 }
 
 .koali-surface-context-bar {

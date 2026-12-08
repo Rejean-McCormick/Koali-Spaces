@@ -82,8 +82,8 @@ export default function GlobalShell({ children }: PropsWithChildren) {
       data-sidebar={hasSidebar ? 'visible' : 'omitted'}
     >
       {!immersive ? <SkipLinks /> : null}
-      <div className="koa-module-selector"><ModuleSelector /></div>
-      <div className="koa-topbar-region">
+      <div className="koa-module-selector facet-workspace-topbar"><ModuleSelector /></div>
+      <div className="koa-topbar-region facet-workspace-topbar">
         <SharedTopBar
           onMenu={() => setDrawer(true)}
           activeSurfaceId={activeSurfaceId}

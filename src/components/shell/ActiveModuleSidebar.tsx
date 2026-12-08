@@ -90,7 +90,7 @@ export default function ActiveModuleSidebar({
   );
   return (
     <>
-      <aside className="koa-sider" aria-label={t('shell.module_navigation', 'Navigation du produit')}>
+      <aside className="koa-sider facet-workspace-sider" aria-label={t('shell.module_navigation', 'Navigation du produit')}>
         {menu}
       </aside>
       <Drawer

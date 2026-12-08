@@ -35,6 +35,7 @@ export const APPEARANCE_BOOT_SCRIPT = `
     var mode = pref && c.modes.indexOf(pref.mode) >= 0 ? pref.mode : 'system';
     var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.koaliColorScheme = dark ? 'dark' : 'light';
+    root.dataset.koaTheme = dark ? 'dark' : 'light';
     if (pref && c.densities.indexOf(pref.density) >= 0) root.dataset.koaliDensity = pref.density;
     var surfaceStyle = pref && (pref.surface_style || pref.surfaceStyle);
     if (surfaceStyle && c.surfaceStyles.indexOf(surfaceStyle) >= 0) root.dataset.koaliSurfaceStyle = surfaceStyle;

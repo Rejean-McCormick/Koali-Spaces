@@ -1,0 +1,34 @@
+{
+  "designPackage": "0.9.4",
+  "visualVersion": "0.8.0",
+  "files": {
+    "src/design/facet/dist/tokens.json": {
+      "source": "dist/tokens.json",
+      "sha256": "9f597fd8c21e695a9e3ec144430715eb76257f5a0984f0ed25a2a59ad4229e43"
+    },
+    "src/design/facet/dist/tokens.css": {
+      "source": "dist/tokens.css",
+      "sha256": "f9fc93167353df44a577c1a85aff58947da1d94254c071f3e60b6adabb8fef92"
+    },
+    "src/design/facet/adapters/react/FacetAntd.ts": {
+      "source": "adapters/react/FacetAntd.ts",
+      "sha256": "16f6f858a63c540a92bc665147745a9489fd08cf35426ad7fd4152189d561881"
+    },
+    "src/design/facet/components/facet-workspace.css": {
+      "source": "components/facet-workspace.css",
+      "sha256": "c6cc045e1adcd50df78b8315c282226b4d36d3341f79af6e313fb0af43d5e219"
+    },
+    "src/design/facet/components/facet-shared.css": {
+      "source": "components/facet-shared.css",
+      "sha256": "d79ef206649bb8189196d63e6d758b83bfe9f07e2db7eeedab62293c4620cde5"
+    },
+    "src/design/facet/adapters/react/Facet.tsx": {
+      "source": "adapters/react/Facet.tsx",
+      "sha256": "8d22d8eb4d981004590f7f0e48b3238062fff2d5099a29211e06970846695031"
+    },
+    "interface/appearance/accent-palette.json": {
+      "source": "dist/koali-presentation-accents.json",
+      "sha256": "a8a13c4a4f2452e494c441073c73fb9b3c7ac2ca722ab0dcea15c4070fb8f33a"
+    }
+  }
+}

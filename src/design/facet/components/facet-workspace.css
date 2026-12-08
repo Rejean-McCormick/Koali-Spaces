@@ -1,0 +1,28 @@
+/* Shared operational Facet layer: host geometry remains owned by each shell. */
+html.koa-facet-workspace, html.koa-facet-workspace body {background:var(--koa-canvas);color:var(--koa-text);font-family:var(--koa-font-ui);}
+.koa-facet-workspace .facet-workspace-topbar {background:var(--koa-surface);border-bottom:1px solid var(--koa-line);box-shadow:none;}
+.koa-facet-workspace .facet-workspace-sider {background:var(--koa-surface);border-inline-end:1px solid var(--koa-line);box-shadow:none;}
+.koa-facet-workspace .facet-workspace-content {background:var(--koa-surface);border:1px solid var(--koa-line);border-radius:var(--koa-radius-panel);min-width:0;}
+.koa-facet-workspace .facet-workspace-landing {min-height:100vh;display:grid;align-content:center;max-width:1040px;margin:auto;padding:clamp(24px,5vw,64px) clamp(16px,4vw,40px);}
+.koa-facet-workspace .facet-workspace-welcome {display:grid;gap:18px;justify-items:start;padding:clamp(22px,4vw,36px);background:var(--koa-surface);border:1px solid var(--koa-line);border-radius:var(--koa-facet-radius);box-shadow:var(--koa-facet-shadow);}
+.koa-facet-workspace .facet-workspace-welcome h1 {font-size:var(--koa-facet-title);line-height:1.25;font-weight:600;margin:0;color:var(--koa-text);}
+.koa-facet-workspace .facet-workspace-welcome p {font-size:var(--koa-facet-body);color:var(--koa-muted);margin:0;}
+.koa-facet-workspace .facet-workspace-actions {display:flex;flex-wrap:wrap;gap:var(--koa-space2);align-items:center;}
+.koa-facet-workspace .facet-workspace-action {display:inline-flex;align-items:center;justify-content:center;min-height:var(--koa-target-size);padding:8px 16px;border-radius:var(--koa-facet-control-radius);border:1px solid var(--koa-control-line);color:var(--koa-text);background:var(--koa-surface);font-weight:600;text-decoration:none;}
+.koa-facet-workspace .facet-workspace-action[data-primary] {background:var(--koa-brand-primary);color:var(--koa-brand-on-primary);border-color:var(--koa-brand-primary);}
+.koa-facet-workspace .facet-workspace-action:hover {background:var(--koa-selection);color:var(--koa-text);}
+.koa-facet-workspace .facet-workspace-action[data-primary]:hover {background:var(--koa-brand-hover);color:var(--koa-brand-on-primary);}
+.koa-facet-workspace .facet-workspace-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--koa-space3);margin-top:var(--koa-space4);}
+.koa-facet-workspace .facet-workspace-tile {display:flex;flex-direction:column;gap:8px;padding:20px;background:var(--koa-surface);border:1px solid var(--koa-line);border-radius:var(--koa-radius-panel);color:var(--koa-text);text-decoration:none;min-width:0;}
+.koa-facet-workspace .facet-workspace-tile:hover {border-color:var(--koa-control-line);background:var(--koa-raised);}
+.koa-facet-workspace .facet-workspace-tile h2 {font-size:1.125rem;font-weight:600;margin:0;color:var(--koa-text);}
+.koa-facet-workspace .facet-workspace-tile p,.koa-facet-workspace .facet-workspace-meta {font-size:var(--koa-facet-meta);color:var(--koa-muted);margin:0;line-height:1.5;}
+.koa-facet-workspace .facet-workspace-tile-icon {display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--koa-line);border-radius:var(--koa-facet-control-radius);background:linear-gradient(160deg,var(--koa-material-top),var(--koa-raised));color:var(--koa-focus);box-shadow:inset 0 1px var(--koa-material-rim);}
+.koa-facet-workspace :focus-visible {outline:2px solid var(--koa-focus);outline-offset:2px;}
+@media(min-width:601px){.koa-facet-workspace .facet-workspace-grid > :last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - var(--koa-space3))/2);justify-self:center;}}
+@media(max-width:600px){.koa-facet-workspace .facet-workspace-grid{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){.koa-facet-workspace .facet-workspace-topbar,.koa-facet-workspace .facet-workspace-sider,.koa-facet-workspace .facet-workspace-tile {transition:none;}}
+
+/* Module launcher cards: no extra decorative rule or glow. Host density remains intact. */
+.koa-facet-workspace .facet-workspace-module-card {border-radius:var(--koa-radius-panel);min-width:0;}
+.koa-facet-workspace .facet-workspace-module-card:hover {border-color:var(--koa-control-line);}
