@@ -162,6 +162,8 @@ test('required backend failure degrades a product even when its frontend is aliv
     assert.equal(status.state, 'degraded');
     assert.equal(status.probes.find((probe) => probe.id === 'web').state, 'ready');
     assert.equal(status.probes.find((probe) => probe.id === 'api').state, 'degraded');
+    assert.deepEqual(status.probes.find((probe) => probe.id === 'api').acceptedStatuses, [200]);
+    assert.equal(typeof status.probes.find((probe) => probe.id === 'api').status, 'number');
   } finally {
     await new Promise((resolve) => web.close(resolve));
     await new Promise((resolve) => api.close(resolve));
@@ -252,4 +254,9 @@ test('discovers Médiathèque engine as an independent owner surface with a sibl
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }
+});
+
+test('empty required probe set never reports ready', async () => {
+  const status = await probeProduct({ integration: { probes: [] } });
+  assert.equal(status.state, 'failed');
 });

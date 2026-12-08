@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import shutil
@@ -16,10 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from process_registry import (
-    ProcessInfo,
     atomic_write_json,
     get_process,
-    is_safe_koali_process,
     kill_tree,
     listeners,
     read_json,
@@ -101,45 +100,52 @@ class Launcher:
         except Exception:
             pass
 
-    def _safe_owned(self, info: ProcessInfo | None) -> bool:
-        return bool(info and is_safe_koali_process(info, self.safe_markers))
-
-    def _stop_previous_registered_session(self) -> None:
+    def _registered_root(self):
         session = read_json(self.session_file)
+        if os.path.normcase(str(session.get("repoRoot", ""))) != os.path.normcase(str(self.repo_root)):
+            return None
         pid = int(session.get("rootPid") or 0)
-        if not pid:
-            return
-        info = get_process(pid)
-        if info is None:
-            self.log(f"Previous session PID {pid} is no longer running.")
-            return
-        recorded_creation = str(session.get("rootCreationDate") or "")
-        registry_match = bool(recorded_creation and info.creation_date and recorded_creation == info.creation_date)
-        if not registry_match and not self._safe_owned(info):
-            self.log(f"Refusing to terminate previous PID {pid}: ownership could not be verified ({info.name}).")
-            return
-        self.log(f"Stopping previous Koali session tree PID {pid} ({info.name}).")
-        kill_tree(pid)
-        wait_until_gone(pid, timeout=5.0)
+        info = get_process(pid) if pid > 0 else None
+        recorded = str(session.get("rootCreationDate") or "")
+        if not info or not recorded or recorded != info.creation_date:
+            return None
+        return info
 
-    def _recover_stale_reserved_ports(self) -> list[str]:
-        blockers: list[str] = []
-        killed: set[int] = set()
-        for port, pid in listeners(self.ports):
-            if pid in killed:
-                continue
-            info = get_process(pid)
-            if self._safe_owned(info):
-                self.log(f"Recovering stale Koali-owned listener on port {port}: PID {pid} ({info.name if info else 'unknown'}).")
-                kill_tree(pid)
-                wait_until_gone(pid, timeout=5.0)
-                killed.add(pid)
-                continue
-            label = info.name if info else "unknown process"
-            blockers.append(f"port {port}: PID {pid} ({label})")
-        # Re-read after cleanup because killing one tree may clear several ports.
-        remaining = {(port, pid) for port, pid in listeners(self.ports)}
-        return [entry for entry in blockers if any(f"port {port}:" in entry and f"PID {pid}" in entry for port, pid in remaining)]
+    def _stop_previous_registered_session(self) -> bool:
+        info = self._registered_root()
+        if not info:
+            self.log("No verified session root to stop; no listener will be terminated.")
+            return False
+        self.log(f"Stopping verified Koali session tree PID {info.pid}.")
+        return kill_tree(info.pid) and wait_until_gone(info.pid, timeout=5.0)
+
+    @contextlib.contextmanager
+    def _session_lock(self):
+        # A Windows byte-range lock is released by the OS on process exit.
+        import msvcrt
+        with (self.state_root / "launch.lock").open("a+b") as handle:
+            if handle.seek(0, os.SEEK_END) == 0:
+                handle.write(b"0")
+                handle.flush()
+            handle.seek(0)
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                yield False
+                return
+            try:
+                yield True
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+    def _reuse_session(self) -> int:
+        self.log("A Koali launch is already in progress or running; not starting another.")
+        if self._registered_root():
+            self._wait_and_open_browser()
+        else:
+            self._message_box("Koali", "Koali is already starting. See the original launcher for progress.")
+        return 0
 
     def _clean_koali_next_trace(self) -> None:
         trace = self.repo_root / ".next" / "trace"
@@ -230,13 +236,15 @@ class Launcher:
         while time.monotonic() < deadline:
             if self.child and self.child.poll() is not None:
                 return
+            if self.child is None and not self._registered_root():
+                return
             try:
-                with urllib.request.urlopen(url, timeout=1.2) as response:
-                    if 200 <= response.status < 500:
+                with urllib.request.urlopen(url.rstrip('/') + '/api/shell-state', timeout=2) as response:
+                    if response.status == 200 and json.load(response).get("state") == "ready":
                         self.log(f"Koali presentation ready: {url}")
                         webbrowser.open(url, new=2)
                         return
-            except (urllib.error.URLError, TimeoutError, OSError):
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError, AttributeError):
                 pass
             time.sleep(0.75)
         self.log(f"Koali presentation did not become reachable within {timeout:.0f}s; leaving runtime running.")
@@ -245,18 +253,24 @@ class Launcher:
         if os.name != "nt":
             raise RuntimeError("KS4.2 Launcher currently targets Windows development workspaces.")
         self.log(f"Koali root: {self.repo_root}")
-        self._stop_previous_registered_session()
-        blockers = self._recover_stale_reserved_ports()
-        if blockers:
-            joined = "\n".join(blockers)
-            raise RuntimeError(
-                "Reserved Koali ports are occupied by processes that Koali does not own. "
-                "They were not terminated:\n" + joined
-            )
+        # Never kill a listener because its command line resembles an owner repo.
+        # Product probes remain the existing runtime reuse mechanism.
+        from urllib.parse import urlsplit
+        port = urlsplit(str(self.config["koaliUrl"])).port
+        if listeners([port]):
+            raise RuntimeError(f"Koali shell port {port} is already occupied; no process was terminated.")
         self._clean_koali_next_trace()
         self._bootstrap_workspace()
 
     def launch(self) -> int:
+        if os.name != "nt":
+            raise RuntimeError("Koali Launcher targets Windows.")
+        with self._session_lock() as acquired:
+            if not acquired or self._registered_root():
+                return self._reuse_session()
+            return self._launch_locked()
+
+    def _launch_locked(self) -> int:
         self.prepare()
         command = self._command()
         self.log("Launching: " + " ".join(command))
@@ -305,7 +319,7 @@ class Launcher:
         try:
             if self.child and self.child.poll() is None:
                 info = get_process(self.child.pid)
-                if self._safe_owned(info):
+                if info and self._registered_root() == info:
                     kill_tree(self.child.pid)
             else:
                 self.stop_only()
@@ -313,13 +327,7 @@ class Launcher:
             self._stopping = False
 
     def stop_only(self) -> int:
-        self._stop_previous_registered_session()
-        blockers = self._recover_stale_reserved_ports()
-        if blockers:
-            self.log("Foreign processes remain on reserved ports; none were terminated: " + "; ".join(blockers))
-            return 2
-        self.log("Koali-owned development processes are stopped.")
-        return 0
+        return 0 if self._stop_previous_registered_session() else 2
 
 
 def parse_args() -> argparse.Namespace:

@@ -5,13 +5,13 @@ cd /d "%~dp0"
 where py >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
   py -3 "%~dp0launcher\koali_launcher.py" --console
-  exit /b %ERRORLEVEL%
+  exit /b
 )
 
 where python >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
   python "%~dp0launcher\koali_launcher.py" --console
-  exit /b %ERRORLEVEL%
+  exit /b
 )
 
 echo [Koali] ERROR: Python 3 was not found on PATH.

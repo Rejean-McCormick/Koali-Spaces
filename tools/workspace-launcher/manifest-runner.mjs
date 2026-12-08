@@ -32,6 +32,8 @@ export async function probeHttp(probe) {
       id: probe.id,
       url: probe.url,
       required: probe.required !== false,
+      status: response.status,
+      acceptedStatuses: probe.statuses ?? null,
       state: ready ? 'ready' : 'degraded',
       reason: `HTTP ${response.status}`,
     };
@@ -40,6 +42,8 @@ export async function probeHttp(probe) {
       id: probe.id,
       url: probe.url,
       required: probe.required !== false,
+      status: null,
+      acceptedStatuses: probe.statuses ?? null,
       state: 'unreachable',
       reason: error instanceof Error ? error.message : 'runtime not reachable',
     };
@@ -53,6 +57,7 @@ export async function probeProduct(product) {
   const probes = await Promise.all(product.integration.probes.map(probeHttp));
   const required = probes.filter((probe) => probe.required);
   const failed = required.filter((probe) => probe.state !== 'ready');
+  if (required.length === 0) return { state: 'failed', reason: 'no required readiness probes', probes };
   if (failed.length === 0) return { state: 'ready', reason: `${required.length} required probe(s) ready`, probes };
   const anyReady = required.some((probe) => probe.state === 'ready');
   const anyDegraded = failed.some((probe) => probe.state === 'degraded');
@@ -126,14 +131,14 @@ export async function startProductProcesses(discovery, processStates = new Map()
 }
 
 export async function stopChildren(children, processStates = new Map()) {
-  for (const { child, productId } of children) {
+  for (const { child, productId } of [...children].reverse()) {
     const state = processStates.get(productId);
     if (state) state.state = 'stopping';
     if (!child || child.exitCode !== null || child.signalCode !== null || !child.pid) continue;
     try {
       if (process.platform === 'win32') {
         const killer = spawn('taskkill.exe', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-        await new Promise((resolve) => killer.once('exit', resolve));
+        await new Promise((resolve) => { killer.once('exit', resolve); killer.once('error', resolve); });
       } else {
         child.kill('SIGTERM');
       }

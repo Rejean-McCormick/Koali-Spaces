@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "koaliUrl": "http://127.0.0.1:21170/",
-  "startupTimeoutSeconds": 240,
+  "startupTimeoutSeconds": 300,
   "reservedPorts": [
     21113,
     21170,

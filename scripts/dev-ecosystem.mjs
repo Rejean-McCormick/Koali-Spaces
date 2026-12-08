@@ -85,10 +85,10 @@ async function refresh(discovery) {
   if (refreshRunning) return;
   refreshRunning = true;
   try {
-    for (const product of discovery.products) {
+    await Promise.all(discovery.products.map(async (product) => {
       if (!product.repoFound && !product.externallyManaged) {
         runtimeStates.set(product.id, { state: 'missing', reason: product.discoveryReason ?? 'repository not found' });
-        continue;
+        return;
       }
       const localAutostart = autostartAll && productAutostartEnabled(product);
       const probe = await probeProduct(product);
@@ -101,7 +101,7 @@ async function refresh(discovery) {
         runtimeStates.set(product.id, probe);
         if (probe.state === 'ready' && processState?.state === 'starting') processState.state = 'running';
       }
-    }
+    }));
     await atomicWriteJson(surfaceRegistryFile, buildSurfaceRuntimeRegistry(discovery, runtimeStates));
     await writeEcosystemStatus(stateRoot, discovery, runtimeStates, processStates, sourceStates);
     await writeDevelopmentShellState(stateRoot, appRoot, discovery, runtimeStates, sourceStates);
@@ -128,6 +128,8 @@ sourceStates = await qualifySources(discovery);
 const admissionIssues = requiredAdmissionIssues(discovery, sourceStates);
 if (admissionIssues.length) {
   for (const issue of admissionIssues) console.error(`[koali:ecosystem] admission failed: ${issue}`);
+  // Replace stale observations from a previous successful launch. No runtime is started.
+  await refresh(discovery);
   process.exit(2);
 }
 
@@ -156,6 +158,13 @@ if (autostartAll) {
   } catch (error) {
     console.error(`[koali:ecosystem] startup qualification failed: ${error instanceof Error ? error.message : error}`);
     await stopChildren(children, processStates);
+    // Preserve the failure evidence; stopped children must not be reported ready.
+    for (const { productId } of children) {
+      runtimeStates.set(productId, { state: 'failed', reason: 'startup failed; owned process cleanup requested' });
+    }
+    await atomicWriteJson(surfaceRegistryFile, buildSurfaceRuntimeRegistry(discovery, runtimeStates));
+    await writeEcosystemStatus(stateRoot, discovery, runtimeStates, processStates, sourceStates);
+    await writeDevelopmentShellState(stateRoot, appRoot, discovery, runtimeStates, sourceStates);
     process.exit(3);
   }
 } else {

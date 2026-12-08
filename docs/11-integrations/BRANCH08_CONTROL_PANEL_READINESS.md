@@ -21,3 +21,7 @@ The updated Koali Control Panel requires aggregate `state == ready` and an actua
 ## Qualification boundaries
 
 This source-based test is not the final runtime qualification. The separate LevelUpDiag-Koali N12/N14 campaigns check required owner products, qualified runtime sources, bootstrap evidence, public/privacy projections, surface health and actual loopback probes. A full ready/healthy verdict additionally requires a named host environment and authoritative runtime observations; absence of the trusted state file in production must fail closed.
+
+## Bootstrap observations
+
+The development launcher records the actual HTTP status and accepted owner status list on each probe; these are observations, not admission or qualification. Required probes are conjunctive. Failed admission refreshes the observable state without starting products; failed startup records that cleanup was requested for owned children. Independent product probes are polled concurrently, while owner launch order is unchanged.
