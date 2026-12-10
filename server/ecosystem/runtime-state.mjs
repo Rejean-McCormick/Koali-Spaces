@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 
 function defaultRuntimeState(product) {
   if ((!product.repoFound && !product.externallyManaged) || !product.integrationReady) return 'missing';
@@ -73,11 +75,45 @@ export function buildSurfaceRuntimeRegistry(discovery, runtimeStates = new Map()
   };
 }
 
+// Serialize publications to the same destination within this process. A rejected
+// publication must not poison subsequent requests. Different files remain independent.
+const publicationTails = new Map();
+
 export async function atomicWriteJson(filePath, value) {
+  const destination = path.resolve(filePath);
+  const key = process.platform === 'win32' ? destination.toLowerCase() : destination;
+  const contents = `${JSON.stringify(value, null, 2)}\n`;
+  const previous = publicationTails.get(key) ?? Promise.resolve();
+  const current = previous.catch(() => {}).then(() => publishJson(destination, contents));
+  publicationTails.set(key, current);
+  try {
+    await current;
+  } finally {
+    if (publicationTails.get(key) === current) publicationTails.delete(key);
+  }
+}
+
+async function publishJson(filePath, contents) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const temp = `${filePath}.tmp-${process.pid}`;
-  await fs.writeFile(temp, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
-  await fs.rename(temp, filePath);
+  const temp = `${filePath}.tmp-${process.pid}-${randomUUID()}`;
+  try {
+    await fs.writeFile(temp, contents, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    // A reader or filesystem filter can briefly prevent replacement on Windows.
+    // Never unlink the published file or fall back to an in-place write.
+    const retryDelays = [25, 50, 100, 200, 400];
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await fs.rename(temp, filePath);
+        return;
+      } catch (error) {
+        if (!['EPERM', 'EACCES', 'EBUSY'].includes(error?.code) || attempt >= retryDelays.length) throw error;
+        await delay(retryDelays[attempt]);
+      }
+    }
+  } finally {
+    // Only our unique temporary file; do not mask a publication failure.
+    await fs.rm(temp, { force: true }).catch(() => {});
+  }
 }
 
 export async function writeSurfaceRuntimeRegistry(stateRoot, discovery, runtimeStates = new Map()) {
