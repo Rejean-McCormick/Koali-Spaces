@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -88,21 +89,19 @@ def listeners(ports: Iterable[int]) -> list[tuple[int, int]]:
     port_expr = ",".join(str(port) for port in wanted)
     script = (
         f"$wanted = @({port_expr}); "
-        "$rows = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | "
+        "$rows = Get-NetTCPConnection -State Listen -ErrorAction Stop | "
         "Where-Object { $wanted -contains $_.LocalPort } | "
         "Select-Object LocalPort,OwningProcess; "
         "if ($rows) { $rows | ConvertTo-Json -Compress }"
     )
-    try:
-        rows = _json_rows(_run_powershell(script))
-    except Exception:
-        return []
+    # A failed enumeration is not evidence that ports are free.
+    rows = _json_rows(_run_powershell("$ErrorActionPreference='Stop'; " + script))
     result: list[tuple[int, int]] = []
     for row in rows:
         try:
             result.append((int(row["LocalPort"]), int(row["OwningProcess"])))
-        except (KeyError, TypeError, ValueError):
-            continue
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("Invalid reserved-port enumeration") from exc
     return result
 
 
@@ -142,9 +141,16 @@ def wait_until_gone(pid: int, timeout: float = 5.0) -> bool:
 
 def atomic_write_json(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(temp, path)
+    temp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        with temp.open("x", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+        os.replace(temp, path)
+    finally:
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def read_json(path: Path) -> dict:
