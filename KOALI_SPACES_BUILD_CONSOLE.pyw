@@ -77,6 +77,33 @@ class KoaliSpacesConsole(tk.Tk):
         repo_frame = ttk.LabelFrame(root, text="Repository", padding=10)
         repo_frame.pack(fill="x")
 
+        import webbrowser
+        from tkinter import messagebox as wormhole_notice
+
+        def open_wormhole():
+            location = "http://127.0.0.1:47653/"
+            try:
+                if webbrowser.open_new_tab(location):
+                    return
+            except (webbrowser.Error, OSError):
+                pass
+            wormhole_notice.showwarning("Wormhole", location, parent=repo_frame)
+
+        def wormhole_enter(_event):
+            open_wormhole()
+            return "break"
+
+        wormhole_link = ttk.Button(
+            repo_frame, text="kOA · Wormhole", takefocus=True, command=open_wormhole,
+        )
+        try:
+            wormhole_mark = tk.PhotoImage(master=repo_frame, data="iVBORw0KGgoAAAANSUhEUgAAAC4AAAAUCAYAAADyWA/8AAACzElEQVR42s2Vz29UVRTHP+f2DVjeKB0C2GjKtKhhgfwHEDYQ48YFhEQ3NISZYdoGEkBDAsGEGNKFhQKhM51OgSUrt7pz2YVxJRsSjSLFVI2GTtB5tDPvfllMUeOP0Jl5JZ7kJu/lvu/7fu55552DJFa7Bo7li9li/mA7mmetVwqFzdli7mK7OkcbIac5UHl7Pv8yCUXQ4y9JpNrVtQU+X6p+Jfg0DjSTBPTAaGEvcDBlwcSaggN4gnNg+7KjuUPdQL9x4sR6J00LK39TLv+85uDz5fIPmF1FVnp9ZGRrp+CNRnQe2BY0NNGJ3nUi6l2Kx4G4SfNKJ/rto0d3CN6XWenbavWn5wZ+98aNR8guCt4bLOYPtKO1CxdcjM0C3sV2udMv5joVbpFNg76WMTWQy21arW7bj/N5ZLsFpXuVysJzB/+yUmkgOwv0u9TqMjc0dqQfbByoB00+7ubndt2I71dmPwHmgOHB0cLbz5wDvmcSyHRT24mAS5JHJ1cuq0Mnj/T9Z4mMFN4S9i7w2zr1dJXtrsFb7XH2C8Ft4FW/FIz/66A5darX0BSAYLKTvp04OIBvcgaoI45li/n9/zCJHn0IvIZYNEtNJuGZCPiDavWBwRXAMM1sHRtL/1kiuTeB0wAyJr4vlR7+b8AB6m7dOLAANtgbL3/0tGcbNg2kgF82LPtrSfmZpKTeRXakkAfNAN6c7ZH3u2iBY9IH96ZnJ5LySizjAPd/XbwJ3AGcPJ+BXV/ZWog3vDSVpFfXGe8/fDhMh2HYsOU0uAziODD8t8c+l/wZC3oifBzB+ocuiqLvbt163DH40NjRrG/aTjmFYBlJoTMXyvs05vqQQhmhwYvARiAt/rjvA6ybUQAsAnUgAmqt7mQRRg1Ux4jwqpnZ7xiPBTVJc0HcZBjjHdTyNwxJYLa0IvwrWQ2oGWscJgdkgAwCzNDTY7YYX3gCgF2RFDNsRC4AAAAASUVORK5CYII=")
+            wormhole_link.configure(image=wormhole_mark, compound="left", text="Wormhole")
+            wormhole_link.image = wormhole_mark
+        except tk.TclError:
+            pass
+        wormhole_link.bind("<Return>", wormhole_enter)
+        wormhole_link.pack(side="left", padx=(0, 8))
         ttk.Entry(repo_frame, textvariable=self.repo_var).pack(
             side="left", fill="x", expand=True, padx=(0, 8)
         )
