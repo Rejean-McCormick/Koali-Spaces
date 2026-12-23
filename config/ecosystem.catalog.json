@@ -244,7 +244,8 @@
             },
             "args": [
               "../Konnaxion/scripts/check_worlds_dependency.py",
-              "."
+              ".",
+              "--qualification"
             ],
             "timeoutMs": 30000
           }
@@ -284,8 +285,9 @@
               "default": "../mediatheque/.venv/bin/python"
             },
             "args": [
-              "-c",
-              "import sqlite3; from pathlib import Path; p=Path('01_DB/koa_mediatheque.sqlite'); assert p.is_file(), 'database missing'; c=sqlite3.connect(p); r=c.execute(\"select value from schema_meta where key='schema_version'\").fetchone(); c.close(); assert r and r[0], 'schema_version missing'; print('schema_version='+str(r[0]))"
+              "-B",
+              "koali-script:check-media-instance.py",
+              "01_DB/koa_mediatheque.sqlite"
             ],
             "timeoutMs": 15000
           }

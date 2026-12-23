@@ -74,3 +74,43 @@ test('valid relative source checks still succeed', async () => {
     assert.equal(result.state, 'ready');
   } finally { await fs.rm(base, {recursive: true, force: true}); }
 });
+
+test('the Worlds pinned identity check always requests strict qualification', async () => {
+  const catalog = JSON.parse(await fs.readFile(new URL('../config/ecosystem.catalog.json', import.meta.url)));
+  const source = catalog.sources.find((item) => item.id === 'konnaxion_worlds');
+  const check = source.qualification.checks.find((item) => item.id === 'pinned-identity');
+  assert.deepEqual(check.args, ['../Konnaxion/scripts/check_worlds_dependency.py', '.', '--qualification']);
+  const bootstrap = await fs.readFile(new URL('../scripts/bootstrap-koali.ps1', import.meta.url), 'utf8');
+  assert.match(bootstrap, /Invoke-Native \$python @\(\$checker,\$WorldsRepo,'--qualification'\)/);
+});
+
+test('the active SQLite probe resolves the same bundled checker from an unrelated workspace', async () => {
+  const catalog = JSON.parse(await fs.readFile(new URL('../config/ecosystem.catalog.json', import.meta.url)));
+  const source = catalog.sources.find((item) => item.id === 'koa_mediatheque_blank_instance');
+  const check = source.qualification.checks.find((item) => item.id === 'sqlite-schema');
+  assert.deepEqual(check.args, ['-B', 'koali-script:check-media-instance.py', '01_DB/koa_mediatheque.sqlite']);
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'koali media check '));
+  try {
+    const result = await qualifySource({
+      found: true, path: base, qualification: { checks: [{
+        ...check, command: process.execPath,
+        args: ['-e', "require('node:fs').accessSync(process.argv[1]);", check.args[1]],
+      }] },
+    });
+    assert.equal(result.state, 'ready', result.reason);
+  } finally { await fs.rm(base, { recursive: true, force: true }); }
+});
+
+test('bootstrap validates inherited settings before local overrides and database writes', async () => {
+  const script = await fs.readFile(new URL('../scripts/bootstrap-koali.ps1', import.meta.url), 'utf8');
+  const guard = script.indexOf("Invoke-Native $python @('-I','-B',$profileCheck)");
+  const local = script.indexOf("$env:DJANGO_SETTINGS_MODULE = 'config.settings.local'");
+  const isolated = script.indexOf('Set-KoaliKonnaxionTestEnvironment');
+  const branch = script.indexOf('if ($PrepareKonnaxion) {', isolated);
+  const gated = script.indexOf("$profileCheck,'--prepare',$packVersion");
+  const health = script.indexOf('Invoke-Native $python @($koaliTargetHealth)');
+  assert.ok(guard > 0 && guard < local && local < isolated && isolated < branch && branch < gated && gated < health);
+  assert.doesNotMatch(script, /'migrate'|'worlds_apply_universe'|'--promote'/);
+  const launcher = await fs.readFile(new URL('../launcher/koali_launcher.py', import.meta.url), 'utf8');
+  assert.doesNotMatch(launcher, /-PrepareKonnaxion/i);
+});

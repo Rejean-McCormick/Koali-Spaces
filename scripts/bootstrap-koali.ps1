@@ -1,10 +1,17 @@
 ﻿param(
   [switch]$CheckOnly,
-  [switch]$NoInstall
+  [switch]$NoInstall,
+  [switch]$PrepareKonnaxion,
+  [string]$KonnaxionTargetFile
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+if ($CheckOnly -and $PrepareKonnaxion) { throw 'CheckOnly cannot prepare Konnaxion.' }
+if ($KonnaxionTargetFile -and -not $PrepareKonnaxion) { throw 'Target file requires explicit preparation.' }
+if ($PrepareKonnaxion -and $env:KOALI_KX_TEST_PROFILE -cne '1' -and -not $KonnaxionTargetFile) {
+  throw 'Normal preparation requires a separate owner-reviewed target file.'
+}
 $KoaliRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $MyCode = (Resolve-Path (Join-Path $KoaliRoot '..\..')).Path
 $StateRoot = Join-Path $KoaliRoot '.koali-dev\bootstrap'
@@ -13,11 +20,17 @@ $StatusPath = Join-Path $StateRoot 'bootstrap-status.json'
 $LogRoot = Join-Path $KoaliRoot '.koali-dev\logs'
 New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
 $LogPath = Join-Path $LogRoot ('bootstrap-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
+$BootstrapRunId = $null
+$BootstrapHandle = $null
 $TranscriptStarted = $false
 try { Start-Transcript -Path $LogPath -Force | Out-Null; $TranscriptStarted = $true } catch { }
 trap {
   Write-Host ("[Koali bootstrap] FATAL: {0}" -f $_.Exception.Message) -ForegroundColor Red
   Write-Host ("[Koali bootstrap] log: {0}" -f $LogPath)
+  if ($BootstrapRunId) {
+    try { Write-BootstrapStatus 'failed' } catch { Write-Warning 'Could not write failed bootstrap status.' }
+  }
+  if ($BootstrapHandle) { $BootstrapHandle.Dispose() }
   if ($TranscriptStarted) { try { Stop-Transcript | Out-Null } catch { } }
   exit 1
 }
@@ -78,6 +91,54 @@ function Get-ProjectFingerprint([string]$Path, [string[]]$Names) {
   }
   return ($parts -join "`n")
 }
+
+function Get-BootstrapInputs {
+  return [ordered]@{
+    script = Get-Sha256Hex (Join-Path $KoaliRoot 'scripts\bootstrap-koali.ps1')
+    catalog = Get-Sha256Hex (Join-Path $KoaliRoot 'config\ecosystem.catalog.json')
+    profileCheck = Get-Sha256Hex (Join-Path $MyCode 'Konnaxion\Konnaxion\koali\check-launch-profile.py')
+    worldsLock = Get-Sha256Hex (Join-Path $MyCode 'Konnaxion\Konnaxion\WORLD_ENGINE.lock.json')
+    mediaCheck = Get-Sha256Hex (Join-Path $KoaliRoot 'scripts\check-media-instance.py')
+  }
+}
+
+function Write-BootstrapStatus([string]$State) {
+  # Publish in the same directory. A failed or interrupted attempt cannot
+  # leave the last successful receipt in place while provisioning is running.
+  $receipt = [pscustomobject]@{
+    schemaVersion = 1
+    runId = $BootstrapRunId
+    state = $State
+    startedAt = $BootstrapStartedAt
+    updatedAt = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ', [Globalization.CultureInfo]::InvariantCulture)
+    checkOnly = [bool]$CheckOnly
+    prepareKonnaxion = [bool]$PrepareKonnaxion
+    mycode = $MyCode
+    inputs = $BootstrapInputs
+    events = $Events
+  }
+  $temporary = "$StatusPath.$BootstrapRunId.tmp"
+  $previous = "$temporary.bak"
+  try {
+    $receipt | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 -LiteralPath $temporary
+    if ([System.IO.File]::Exists($StatusPath)) {
+      [System.IO.File]::Replace($temporary, $StatusPath, $previous)
+    } else {
+      [System.IO.File]::Move($temporary, $StatusPath)
+    }
+  } finally {
+    [System.IO.File]::Delete($temporary)
+    [System.IO.File]::Delete($previous)
+  }
+}
+
+# One writer per local workspace. Windows releases the handle even after a crash.
+$BootstrapHandle = [IO.File]::Open((Join-Path $StateRoot 'bootstrap.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+$BootstrapRunId = [guid]::NewGuid().ToString('D')
+$BootstrapStartedAt = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ', [Globalization.CultureInfo]::InvariantCulture)
+$BootstrapInputs = $null
+Write-BootstrapStatus 'running'
+$BootstrapInputs = Get-BootstrapInputs
 
 # Node >=22 is the shared floor because Orgo requires it.
 $nodeOk = $false
@@ -236,7 +297,7 @@ function Ensure-KonnaxionBackend([string]$Repo, [string]$WorldsRepo) {
 
   # Konnaxion_Worlds is a separately owned, pinned sibling engine. Verify the
   # exact version/tree digest before installing or admitting it into Koali.
-  Invoke-Native $python @($checker,$WorldsRepo) $Repo
+  Invoke-Native $python @($checker,$WorldsRepo,'--qualification') $Repo
   $worldsFingerprint = Get-ProjectFingerprint $Repo @('WORLD_ENGINE.lock.json')
   $installedWorlds = $false
   try {
@@ -274,6 +335,8 @@ function Ensure-KonnaxionBackend([string]$Repo, [string]$WorldsRepo) {
   if ($CheckOnly) {
     Add-Event 'konnaxion-universe' 'ready' "konvergence-koali@$packVersion seed pack is available"
   } else {
+    $profileCheck = Join-Path $Repo 'koali\check-launch-profile.py'
+    Invoke-Native $python @('-I','-B',$profileCheck) $backend
     $env:DJANGO_SETTINGS_MODULE = 'config.settings.local'
     $env:KONNAXION_WORLDS_DATA_PLANE_ENABLED = 'true'
     $env:KONNAXION_WORLDS_ENFORCE_SCOPED_API = 'true'
@@ -290,23 +353,16 @@ function Ensure-KonnaxionBackend([string]$Repo, [string]$WorldsRepo) {
         . (Join-Path $Repo 'koali\Use-KoaliKonnaxionTest.ps1')
         Set-KoaliKonnaxionTestEnvironment -Python $python -Backend $backend
       }
-      Write-Host "[Koali bootstrap] konnaxion-universe: applying konvergence-koali@$packVersion..."
-      Invoke-Native $python @('manage.py','migrate','--noinput') $backend
-      Invoke-Native $python @(
-        'manage.py',
-        'worlds_apply_universe',
-        'konvergence-koali',
-        '--pack-version',
-        $packVersion,
-        '--local-workers',
-        '2',
-        '--promote'
-      ) $backend
+      if ($PrepareKonnaxion) {
+        $prepareArgs = @('-I','-B',$profileCheck,'--prepare',$packVersion)
+        if ($KonnaxionTargetFile) { $prepareArgs += @('--target',$KonnaxionTargetFile) }
+        Invoke-Native $python $prepareArgs $backend
+      }
       # KOALI_TARGETED_KONVERGENCE_HEALTH_V1
       $koaliTargetHealth = Join-Path $Repo 'koali\verify-konvergence-worlds.py'
       if (-not (Test-Path $koaliTargetHealth)) { throw "Konnaxion targeted health helper missing: $koaliTargetHealth" }
       Invoke-Native $python @($koaliTargetHealth) $backend
-      Add-Event 'konnaxion-universe' 'ready' "konvergence-koali@$packVersion applied, promoted, and healthy"
+      Add-Event 'konnaxion-universe' 'ready' "konvergence-koali@$packVersion passed targeted health checks"
     }
     finally {
       if ($testProfile) {
@@ -344,15 +400,16 @@ $mediaDb = Join-Path $mediaInstance '01_DB\koa_mediatheque.sqlite'
 $mediaConfig = Join-Path $mediaInstance 'mediatheque.instance.toml'
 $mediaPython = Join-Path $media '.venv\Scripts\python.exe'
 if (-not (Test-Path $mediaConfig)) { throw "Médiathèque instance config missing: $mediaConfig" }
-if ($CheckOnly) {
-  if (Test-Path $mediaDb) { Add-Event 'koa-mediatheque-instance' 'ready' 'blank sibling instance and SQLite database present' }
-  else { Add-Event 'koa-mediatheque-instance' 'missing' 'blank sibling SQLite database absent' }
+if ($CheckOnly -and (-not (Test-Path $mediaDb) -or -not (Test-Path $mediaPython))) {
+  Add-Event 'koa-mediatheque-instance' 'missing' 'blank sibling SQLite database or owner interpreter absent'
 } else {
-  if (-not (Test-Path $mediaDb)) {
+  if (-not $CheckOnly -and -not (Test-Path $mediaDb)) {
     $mediaInit = 'from pathlib import Path; from koa_mediatheque.db import initialize_database; import sys; r=initialize_database(Path(sys.argv[1]), Path(sys.argv[2]), overwrite=False); print(r.result); raise SystemExit(0 if r.success else 1)'
     Invoke-Native $mediaPython @('-c',$mediaInit,$mediaDb,(Join-Path $media 'schemas\sqlite')) $media
   }
-  Add-Event 'koa-mediatheque-instance' 'ready' 'blank sibling instance initialized and persistent'
+  $mediaCheck = Join-Path $KoaliRoot 'scripts\check-media-instance.py'
+  Invoke-Native $mediaPython @('-B',$mediaCheck,$mediaDb) $media
+  Add-Event 'koa-mediatheque-instance' 'ready' 'persistent instance matches owner schema'
 }
 
 $control = Join-Path $MyCode 'kOA-Linux\Koali-Control-Panel'
@@ -371,15 +428,10 @@ if (Test-Path (Join-Path $control 'koali-control.pyw')) {
 
 Add-Event 'orgo-local-database' 'ready' 'PGlite socket runtime is bundled through Orgo development dependencies; Docker is not required for Koali local start'
 
-$status = [pscustomobject]@{
-  schemaVersion = 1
-  updatedAt = [DateTime]::UtcNow.ToString('o')
-  checkOnly = [bool]$CheckOnly
-  mycode = $MyCode
-  events = $Events
+$currentInputs = Get-BootstrapInputs
+foreach ($name in $BootstrapInputs.Keys) {
+  if ($currentInputs[$name] -ne $BootstrapInputs[$name]) { throw "Bootstrap input changed during provisioning: $name" }
 }
-$status | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $StatusPath
-Write-Host "[Koali bootstrap] status: $StatusPath"
 if ($CheckOnly) {
   $bad = @($Events | Where-Object { $_.state -in @('missing','degraded','failed') })
   if ($bad.Count -gt 0) {
@@ -387,4 +439,8 @@ if ($CheckOnly) {
     exit 2
   }
 }
+Write-BootstrapStatus 'succeeded'
+$BootstrapHandle.Dispose()
+$BootstrapRunId = $null
+Write-Host "[Koali bootstrap] status: $StatusPath"
 if ($TranscriptStarted) { try { Stop-Transcript | Out-Null } catch { } }

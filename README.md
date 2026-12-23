@@ -96,3 +96,11 @@ The current contract remains backward compatible: manifests without `surface_pro
 
 [Facet integration profile](docs/facet-integration.md) · [Central Facet Design Definition](https://github.com/Rejean-McCormick/kOA-UI_Design-Definition). Documentation Pages is pending approval and deployment; the existing application is unchanged.
 <!-- koa-facet-consumer:end -->
+
+## Local database preparation and evidence · 2026-12-23
+
+A normal Windows start verifies Konvergence health without running Konnaxion migrations or promoting a Universe. Dependency provisioning and the other products retain their own behavior. An unprepared instance can block the full profile. Never bypass a failed required probe.
+
+Only an explicitly requested bootstrap with `-PrepareKonnaxion` can invoke the owner's preparation. For normal local use this also requires a separately confirmed `-KonnaxionTargetFile`. Read the Konnaxion owner guide `koali/KOALI_PREPARATION.md` before using these options. A failed second check can leave a completed migration without promotion. The isolated profile keeps its fixed targets.
+
+The bootstrap serializes local writers with an exclusive handle. A final status records whether preparation was requested. The completed status is local installation evidence only. See `docs/11-integrations/09-linked-snapshot-components.md` and the diagnostic owner's `docs/KOALI_SYSTEM_TESTS.md`.

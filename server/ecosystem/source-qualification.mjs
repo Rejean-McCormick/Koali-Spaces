@@ -1,6 +1,11 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Keep the helper path independent of workspace layout. Resolve only this
+// bundled argument, without interpolating a command or changing owner cwd.
+const mediaCheck = fileURLToPath(new URL('../../scripts/check-media-instance.py', import.meta.url));
 
 function platformValue(value, platform = process.platform) {
   if (value == null || typeof value !== 'object' || Array.isArray(value)) return value;
@@ -45,7 +50,8 @@ async function commandCheck(source, check) {
   }
 
   return await new Promise((resolve) => {
-    const child = spawn(command, args.map(String), {
+    const argv = args.map((arg) => arg === 'koali-script:check-media-instance.py' ? mediaCheck : String(arg));
+    const child = spawn(command, argv, {
       cwd,
       env: { ...process.env, ...(check.env ?? {}) },
       stdio: ['ignore', 'pipe', 'pipe'],
