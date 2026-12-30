@@ -75,6 +75,24 @@ test('valid relative source checks still succeed', async () => {
   } finally { await fs.rm(base, {recursive: true, force: true}); }
 });
 
+test('a status-only source check keeps private command output out of the status projection', async () => {
+  const result = await qualifySource({
+    found: true,
+    path: process.cwd(),
+    qualification: { checks: [
+      {
+        id: 'public-status',
+        kind: 'command',
+        command: process.execPath,
+        args: ['-e', 'console.error(process.cwd()); process.exit(1);'],
+        includeOutput: false,
+      },
+    ] },
+  });
+  assert.equal(result.state, 'degraded');
+  assert.deepEqual(result.checks, [{ id: 'public-status', state: 'failed', reason: 'exit 1' }]);
+});
+
 test('the Worlds pinned identity check always requests strict qualification', async () => {
   const catalog = JSON.parse(await fs.readFile(new URL('../config/ecosystem.catalog.json', import.meta.url)));
   const source = catalog.sources.find((item) => item.id === 'konnaxion_worlds');

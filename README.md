@@ -58,15 +58,19 @@ pnpm run smoke:runtime
 
 ## Ecosystem owner-contract development
 
-`pnpm dev` starts one generic workspace launcher before starting the Koali shell. Koali itself does not know whether an owner application is Django, Nest, Next, Streamlit, Python, or another stack. Each owner repository publishes a root `koali.integration.json` containing its own development commands, embed target, port variables, and required readiness probes.
+On Windows, run [`START_KOALI.cmd`](START_KOALI.cmd) from this checkout for the complete local workspace. Open `/ecosystem` from the address printed by the launcher. For development with an already prepared workspace, `pnpm dev` starts the workspace launcher and then the shell. Each owner repository provides its own launch configuration and readiness probes through `koali.integration.json`.
 
-The integrated workspace owner contracts cover Orgo, Orgo Worlds, SemantiK Architect, Médiathèque kOA, Konfid, and Kor. Médiathèque keeps its engine separate from the sibling `mediatheque-blank` data instance. Interaction Kernel, SemantiK Runtime Orchestrator, kOA Linux, Koali Control Panel, and kOA Digital Ecosystem remain protocol/infrastructure/source links rather than fake application surfaces. Kristal Framework remains reference-only.
+The seven required products are Konnaxion, Orgo, Orgo Worlds, SemantiK Architect, Médiathèque kOA, Konfid and Kor. Konnaxion, Orgo and Médiathèque expose owner web surfaces. Orgo Worlds supplies World context to Orgo. SemantiK Architect, Konfid and Kor run headless. The Kor contract includes a read-only authenticated Orgo readiness probe. Médiathèque keeps its engine separate from the sibling `mediatheque-blank` data instance. Akor appears under sources as an optional offline review. Kristal Framework is an optional reference. [Full topology and source roles](docs/11-integrations/09-linked-snapshot-components.md)
 
 Repository discovery is only a bootstrap mechanism. After the first successful discovery, Koali writes `.koali-dev/workspace.json` and prefers those explicit working-tree links on later runs. No owner source is copied into this repository.
 
 Runtime readiness is contract-driven and conjunctive: every required probe must be ready before the product is marked ready. A healthy frontend with a failed required API therefore becomes `degraded`, not `ready`. The `/ecosystem` page shows owner-contract admission, process state, and individual probes.
 
-Use `pnpm run dev:koali` to start only the Koali shell, `pnpm run ecosystem:workspace` to refresh discovery/runtime projection without process launch, or `KOALI_ECOSYSTEM_AUTOSTART=0 pnpm dev` to link without spawning owner runtimes. See `UPDATE_KS4_OWNER_CONTRACTS.md`.
+Use `pnpm run dev:koali` to start only the shell. Use `pnpm run ecosystem:workspace` to refresh workspace discovery and runtime projection without launching processes. The complete profile requires owner autostart and exits with code 3 if it is disabled globally.
+
+The 30 December 2026 Windows profile had all seven products ready. The independent LevelUpDiag-Koali run `20261230T202437Z-ebeead76` passed 105/105 checks. Chromium confirmed Kor's ready status, the optional Akor review and navigation into Wormhole. The Akor result covers synthetic review and planning. The Kor probe establishes authenticated read-only availability.
+
+For assisted changes, use [repository instructions](AGENTS.md) and the [AI navigation index](docs/ai/INDEX.md).
 
 ## Runtime surface registry
 

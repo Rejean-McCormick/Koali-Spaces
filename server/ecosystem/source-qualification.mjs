@@ -51,10 +51,11 @@ async function commandCheck(source, check) {
 
   return await new Promise((resolve) => {
     const argv = args.map((arg) => arg === 'koali-script:check-media-instance.py' ? mediaCheck : String(arg));
+    const includeOutput = check.includeOutput !== false;
     const child = spawn(command, argv, {
       cwd,
       env: { ...process.env, ...(check.env ?? {}) },
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: includeOutput ? ['ignore', 'pipe', 'pipe'] : 'ignore',
       shell: process.platform === 'win32' && /\.(?:cmd|bat)$/i.test(command),
       windowsHide: true,
     });
@@ -69,7 +70,7 @@ async function commandCheck(source, check) {
     }, timeoutMs);
     child.once('error', (error) => {
       clearTimeout(timer);
-      resolve({ id: String(check.id), state: 'failed', reason: truncate(error.message) });
+      resolve({ id: String(check.id), state: 'failed', reason: includeOutput ? truncate(error.message) : 'qualification command could not start' });
     });
     child.once('exit', (code, signal) => {
       clearTimeout(timer);

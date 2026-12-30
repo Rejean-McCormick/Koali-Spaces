@@ -12,11 +12,14 @@ Les composants de diagnostic autonomes (`LevelUpDiag-*`, `KorDiag` et autres pro
 
 | Composant | Rôle Koali | Mode final |
 |---|---|---|
+| Konnaxion | application propriétaire de gouvernance | surface web supervisée et sondes Konnaxion/Konvergence |
 | Orgo | application propriétaire principale | surface web supervisée + API/worker + PGlite local |
-| Orgo Worlds | application propriétaire complémentaire | surface web supervisée + API, lancée en parallèle d'Orgo |
+| Orgo Worlds | contexte Worlds présenté dans Orgo | service propriétaire supervisé avec API, sans surface Koali indépendante |
 | SemantiK Architect | capacité sémantique | service headless supervisé |
+| Médiathèque kOA | application propriétaire média | surface web supervisée, moteur et instance de données distincts |
 | Konfid | plan de contrôle sécurité | API + worker headless supervisés |
-| Kor | boundary humain/mobile | service headless supervisé; UI Android conservée propriétaire |
+| Kor | interface humaine et mobile | service supervisé et liaison Orgo vérifiée en lecture seule selon le contrat Kor |
+| Akor | revue pédagogique locale | contrôle hors ligne facultatif de la remise simulée vers Orgo Worlds et Orgo |
 | Interaction Kernel | protocole d'interopérabilité | runtime Python + runtime TypeScript + adaptateur Orgo qualifiés |
 | SemantiK Runtime Orchestrator | release/activation de RuntimeSets | CLI qualifié, pas de faux serveur |
 | kOA-Linux | autorité plateforme | CLI qualifié |
@@ -26,13 +29,13 @@ Les composants de diagnostic autonomes (`LevelUpDiag-*`, `KorDiag` et autres pro
 
 ## Readiness
 
-Le profil complet est fail-closed. Tous les produits et sources opérationnels fournis sont `requiredForBootstrap`. Le shell ne démarre qu'après qualification des sources et readiness de toutes les applications/services supervisés. Kristal est explicitement exclu de cette condition.
+Le shell démarre après la qualification des sources requises et les sondes de disponibilité des applications et services supervisés. La revue hors ligne d’Akor s’affiche dans les sources de l’écosystème. Elle s’exécute avec `python -X utf8 -B run_akor.py --verify-tandem` depuis son dépôt. Akor et Kristal sont facultatifs au démarrage.
 
 ## Invariants
 
 - Une source sans UI officielle n'est pas transformée artificiellement en module browser.
-- Orgo et Orgo Worlds sont deux surfaces distinctes; Worlds ne remplace plus Orgo.
-- Kor se lie à Orgo local au démarrage via le profil IK épinglé par Kor.
+- La [configuration Koali](../../config/ecosystem.catalog.json) associe le contexte Orgo Worlds à la surface propriétaire Orgo avec `presentationRole=world_context`.
+- Kor se lie à Orgo local au démarrage via le profil IK épinglé par Kor. La sonde du contrat Koali vérifie la session auprès d’Orgo et le contexte d’organisation. La réception de notifications sur appareil reste une vérification distincte.
 - Interaction Kernel conserve son autorité de protocole et ses locks propres.
 - Les chemins locaux, tokens et commandes de processus ne sont pas projetés vers le navigateur.
 - Les composants diagnostiques ne deviennent pas des produits Koali.

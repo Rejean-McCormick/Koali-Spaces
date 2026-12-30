@@ -314,6 +314,46 @@
       "description": "Référence contractuelle et théorique uniquement; aucune théorie Kristal n’est importée dans Koali."
     },
     {
+      "id": "akor",
+      "publicName": "Akor",
+      "repoEnv": "KOALI_REPO_AKOR",
+      "directoryNames": [
+        "Akor"
+      ],
+      "markers": [
+        "pyproject.toml",
+        "run_akor.py",
+        "tools/tandem_education_p21/cross_repo_check.py"
+      ],
+      "kind": "offline_review",
+      "integrationMode": "offline_education_review",
+      "referenceOnly": false,
+      "description": "Revue hors ligne des missions pédagogiques et de leur transfert simulé vers Orgo Worlds et Orgo.",
+      "qualification": {
+        "checks": [
+          {
+            "id": "tandem-education-review",
+            "kind": "command",
+            "cwd": ".",
+            "command": {
+              "win32": "python.exe",
+              "default": "python3"
+            },
+            "args": [
+              "-X",
+              "utf8",
+              "-B",
+              "run_akor.py",
+              "--verify-tandem"
+            ],
+            "includeOutput": false,
+            "timeoutMs": 30000
+          }
+        ]
+      },
+      "requiredForBootstrap": false
+    },
+    {
       "id": "koa_linux",
       "publicName": "kOA Linux",
       "repoEnv": "KOALI_REPO_KOA_LINUX",

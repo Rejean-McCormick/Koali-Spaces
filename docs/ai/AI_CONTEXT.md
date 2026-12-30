@@ -13,6 +13,8 @@ Système Koali Spaces : composition facultative des interfaces, contribution de 
 
 **Provenance :** `SmartDump_20261120_221507.zip` → `koali-spaces_Code_snapshot.zip` (20 novembre 2026). Les sources citées sont celles de cette capture; le propriétaire du dépôt conserve l'autorité sur les révisions présentes et futures.
 
+Pour une question sur la topologie, le démarrage ou une liaison, suivre le [parcours d'intégration actuel](INDEX.md#parcours-dintégration-sur-le-checkout-courant). Le catalogue, les contrats propriétaires et les résultats datés du profil en cours font autorité sur les observations d'exécution. Vérifier l'état de Kor en lecture seule et traiter la revue synthétique d'Akor comme une source facultative.
+
 ## Avant toute proposition de modification
 
 1. Déterminer si le travail demandé porte sur **un document, un contrat, une donnée, un exécutable ou un résultat dérivé**.

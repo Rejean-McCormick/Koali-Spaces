@@ -43,9 +43,23 @@ test('every supplied operational component participates in full bootstrap qualif
   for (const product of value.products) {
     assert.equal(product.requiredForBootstrap, true, `${product.id} must qualify for a complete Koali bootstrap`);
   }
-  for (const source of value.sources.filter((item) => !item.referenceOnly)) {
+  for (const source of value.sources.filter((item) => !item.referenceOnly && item.id !== 'akor')) {
     assert.equal(source.requiredForBootstrap, true, `${source.id} must qualify for a complete Koali bootstrap`);
   }
+});
+
+test('Akor is checked through the native offline review and remains optional at startup', async () => {
+  const value = await catalog();
+  const akor = value.sources.find((item) => item.id === 'akor');
+  assert.ok(akor);
+  assert.equal(akor.integrationMode, 'offline_education_review');
+  assert.equal(akor.requiredForBootstrap, false);
+  assert.equal(akor.referenceOnly, false);
+  assert.equal(value.products.some((item) => item.id === akor.id), false);
+  assert.equal(akor.qualification.checks[0].includeOutput, false);
+  assert.deepEqual(akor.qualification.checks[0].args, [
+    '-X', 'utf8', '-B', 'run_akor.py', '--verify-tandem',
+  ]);
 });
 
 test('headless services are explicit and do not pretend to provide browser surfaces', async () => {
