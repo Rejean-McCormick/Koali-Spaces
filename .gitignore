@@ -2,6 +2,10 @@
 .next/
 node_modules/
 dist/
+!src/design/facet/dist/
+src/design/facet/dist/*
+!src/design/facet/dist/tokens.json
+!src/design/facet/dist/tokens.css
 coverage/
 
 # Local environment overrides
