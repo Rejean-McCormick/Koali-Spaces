@@ -1,6 +1,4 @@
-import { Alert, Space } from 'antd';
-import Title from 'antd/es/typography/Title';
-import Paragraph from 'antd/es/typography/Paragraph';
+import { Alert } from 'antd';
 import type { ReactNode } from 'react';
 
 export default function ModulePageShell({
@@ -20,29 +18,28 @@ export default function ModulePageShell({
 }) {
   return (
     <section className="koali-page-shell">
-      <Space direction="vertical" size="large" style={{ width: '100%' }}>
-        <div className="koali-page-header">
-          <div className="koali-page-heading-copy">
-            <Title level={2} className="koali-page-title">{title}</Title>
-            {description ? <Paragraph type="secondary" className="koali-page-description">{description}</Paragraph> : null}
-          </div>
-
-          <Space wrap>
+      <header className="koali-page-header">
+        <div className="koali-page-heading-copy">
+          <h1 className="koali-page-title">{title}</h1>
+          {description ? <div className="koali-page-description">{description}</div> : null}
+        </div>
+        {secondaryActions || primaryAction ? (
+          <div className="facet-workspace-actions">
             {secondaryActions}
             {primaryAction}
-          </Space>
-        </div>
-
-        {state !== 'ready' ? (
-          <Alert
-            type={state === 'error' ? 'error' : 'warning'}
-            showIcon
-            message={`Interface state: ${state}`}
-          />
+          </div>
         ) : null}
+      </header>
 
-        <div>{children}</div>
-      </Space>
+      {state !== 'ready' ? (
+        <Alert
+          type={state === 'error' ? 'error' : 'warning'}
+          showIcon
+          message={`Interface state: ${state}`}
+        />
+      ) : null}
+
+      <div className="koali-page-body">{children}</div>
     </section>
   );
 }

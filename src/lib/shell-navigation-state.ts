@@ -1,5 +1,5 @@
 import type { ModuleManifest, ProductSurfaceProfile, ShellState } from '@/types/contracts';
-import { admittedSurfaceProfiles, defaultSurfaceProfile } from './registry';
+import { admittedSurfaceProfiles, defaultSurfaceProfile, effectiveHomeRouteId, routeHref, safeRoute } from './registry';
 
 export const KOALI_SURFACE_QUERY_PARAM = 'ks_surface';
 
@@ -47,4 +47,20 @@ export function canonicalCurrentHref(
   else params.delete(KOALI_SURFACE_QUERY_PARAM);
   const query = params.toString();
   return query ? `${pathname}?${query}` : pathname;
+}
+
+export function moduleHomeHref(manifest: ModuleManifest, state: ShellState): string {
+  const surfaceId = defaultSurfaceProfile(manifest, state)?.surface_id ?? null;
+  const route = safeRoute(
+    manifest,
+    effectiveHomeRouteId(state.active_space, manifest, surfaceId),
+    state.capabilities,
+    state.network_state !== 'offline',
+    state.active_space,
+    surfaceId,
+  );
+  return hrefWithKoaliSurface(
+    routeHref(manifest, route),
+    surfaceSelectionIsAddressable(manifest, state) ? surfaceId : null,
+  );
 }

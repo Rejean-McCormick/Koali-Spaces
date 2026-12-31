@@ -7,7 +7,7 @@ export default function Ecosystem() {
       titleKey="space_home.ecosystem"
       titleFallback="Écosystème Koali"
       descriptionKey="page.ecosystem.description"
-      descriptionFallback="Services, applications, protocoles et infrastructure réellement reliés à ce workspace Koali"
+      descriptionFallback="Disponibilité des applications, services et sources du profil local."
     >
       <EcosystemOverview />
     </LocalizedPageShell>

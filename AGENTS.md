@@ -8,6 +8,7 @@
 
 - Commencer par [`docs/ai/INDEX.md`](docs/ai/INDEX.md), puis [`docs/ai/AI_CONTEXT.md`](docs/ai/AI_CONTEXT.md).
 - Pour un démarrage ou une liaison propriétaire, lire le [démarrage du README](README.md#ecosystem-owner-contract-development), la [topologie active](docs/11-integrations/09-linked-snapshot-components.md) et `config/ecosystem.catalog.json` avant d'interpréter un état de `/ecosystem`.
+- Pour vérifier un profil en cours, utiliser les [routes de lecture du shell](docs/15-reference/01-route-index.md#api-de-présentation) et leurs états de réponse.
 - Domaine : Système Koali Spaces : composition facultative des interfaces, contribution de routes et surfaces, contrôle et rendu de présentation.
 - Autorité : Les chapitres normatifs de la Surface Layer sont la source humaine; les locks générés en sont des projections. Les applications conservent leur état métier.
 - Précaution principale : Ne pas fermer une décision OPEN-KS-SURF ni modifier un LOCK-KS-SURF sans ADR, tests et mise à jour de source unique.

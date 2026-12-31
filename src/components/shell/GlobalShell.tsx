@@ -88,6 +88,7 @@ export default function GlobalShell({ children }: PropsWithChildren) {
           onMenu={() => setDrawer(true)}
           activeSurfaceId={activeSurfaceId}
           hasSidebar={hasSidebar}
+          menuOpen={drawer}
           menuButtonRef={menuButtonRef}
         />
       </div>

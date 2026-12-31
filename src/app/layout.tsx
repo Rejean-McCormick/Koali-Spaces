@@ -15,6 +15,7 @@ import { readServerShellState } from '@/lib/shell-state.server';
 export const metadata: Metadata = {
   title: 'Koali Spaces',
   description: 'Local-first Koali experience layer',
+  icons: { icon: { url: '/icons/logo_k.svg', type: 'image/svg+xml' } },
 };
 
 // Shell state is a local runtime projection and must never be frozen at build time.

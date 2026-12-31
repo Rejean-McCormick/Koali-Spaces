@@ -13,6 +13,12 @@ import {
 import { hrefWithKoaliSurface, surfaceSelectionIsAddressable } from '@/lib/shell-navigation-state';
 import { useLocalization } from '@/providers/LocalizationProvider';
 import { useShell } from '@/providers/ShellProvider';
+import { shellRouteIcons } from './navigation-icons';
+
+function routeIcon(id: string) {
+  const Icon = shellRouteIcons.get(id);
+  return Icon ? <Icon aria-hidden /> : undefined;
+}
 
 export default function ActiveModuleSidebar({
   mobileOpen,
@@ -44,6 +50,7 @@ export default function ActiveModuleSidebar({
           ? {
               key: item.item_id,
               label: t(item.label_key, item.label),
+              icon: routeIcon(item.item_id),
               children: [...item.children]
                 .sort((a, b) => a.order - b.order)
                 .map((child) => {
@@ -52,6 +59,7 @@ export default function ActiveModuleSidebar({
                   return {
                     key: child.route_id,
                     label: t(child.label_key, child.label),
+                    icon: routeIcon(child.route_id),
                     disabled: Boolean(denied && route?.capability_policy.denied_behavior === 'disabled'),
                   };
                 }),
@@ -62,6 +70,7 @@ export default function ActiveModuleSidebar({
               return {
                 key: item.route_id,
                 label: t(item.label_key, item.label),
+                icon: routeIcon(item.route_id),
                 disabled: Boolean(denied && route?.capability_policy.denied_behavior === 'disabled'),
               };
             })(),
@@ -74,11 +83,19 @@ export default function ActiveModuleSidebar({
 
   if (!manifest || visibleItems.length === 0) return null;
 
+  const defaultOpenKeys = visibleItems.flatMap((item) => (
+    'children' in item && (item.item_id === 'space_home.system' || item.children.some((child) => selectedKeys.includes(child.route_id)))
+      ? [item.item_id]
+      : []
+  ));
+
   const menu = (
     <Menu
+      key={manifest.module_id}
       mode="inline"
       items={items}
       selectedKeys={selectedKeys}
+      defaultOpenKeys={defaultOpenKeys}
       onClick={({ key }) => {
         const target = routeMap.get(String(key));
         if (target) {

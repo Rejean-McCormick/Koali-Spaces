@@ -1,0 +1,228 @@
+.overview {
+  display: grid;
+  gap: var(--koa-facet-gap);
+  min-width: 0;
+}
+
+.panel,
+.card,
+.sourceList {
+  background: var(--koali-color-bg-container);
+  border: 1px solid var(--koali-color-border-secondary);
+  border-radius: var(--koa-facet-radius);
+}
+
+.panel {
+  display: grid;
+  gap: var(--koa-space4);
+  padding: clamp(16px, 2.5vw, 24px);
+  box-shadow: var(--koali-surface-shadow);
+}
+
+.panelHeader,
+.itemHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--koa-space2);
+}
+
+.panelHeader h2,
+.section h2 {
+  margin: 0;
+  font-size: var(--koa-facet-section);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+
+.timestamp,
+.muted,
+.card p,
+.checks p {
+  color: var(--koali-color-text-secondary);
+  font-size: var(--koa-facet-meta);
+  line-height: 1.5;
+}
+
+.timestamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--koa-space1);
+}
+
+.summaryGrid,
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--koa-space3);
+}
+
+.summaryTile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--koa-space3);
+  min-height: var(--koa-target-size);
+  padding: var(--koa-space3);
+  border: 1px solid var(--koali-color-border-secondary);
+  border-radius: var(--koa-facet-control-radius);
+  color: var(--koali-color-text);
+  text-decoration: none;
+}
+
+.summaryTile:hover {
+  color: var(--koali-color-text);
+  background: var(--koali-color-bg-subtle);
+  border-color: var(--koali-color-border);
+}
+
+.summaryTile small {
+  display: block;
+  color: var(--koali-color-text-secondary);
+  font-size: var(--koa-facet-meta);
+  line-height: 1.4;
+}
+
+.summaryIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--koa-facet-control-radius);
+  background: var(--koa-selection);
+  color: var(--koa-focus);
+  font-size: 17px;
+}
+
+.summaryArrow {
+  color: var(--koa-focus);
+}
+
+.section {
+  display: grid;
+  gap: var(--koa-space3);
+  scroll-margin-block-start: var(--koa-space3);
+}
+
+.productGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--koa-space4);
+}
+
+.productGrid,
+.sourceList,
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--koa-space2);
+  height: 100%;
+  padding: clamp(14px, 2vw, 20px);
+}
+
+.card h3,
+.sourceList h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: var(--koa-space2);
+  margin-top: auto;
+}
+
+.cardActions a {
+  gap: var(--koa-space2);
+}
+
+.itemHeader .status {
+  margin-inline-end: 0;
+}
+
+.details {
+  border-top: 1px solid var(--koali-color-border-secondary);
+}
+
+.details summary {
+  align-content: center;
+  min-height: var(--koa-target-size);
+  padding-block: var(--koa-space1);
+  cursor: pointer;
+  color: var(--koa-focus);
+  line-height: 1.4;
+}
+
+.details[open] summary {
+  margin-bottom: var(--koa-space1);
+}
+
+.summaryTile:focus-visible,
+.details summary:focus-visible {
+  outline: 2px solid var(--koa-focus);
+  outline-offset: 2px;
+}
+
+.facts {
+  display: grid;
+  gap: var(--koa-space1);
+  margin: 0;
+  font-size: var(--koa-facet-meta);
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--koa-space2);
+}
+
+.facts dt {
+  color: var(--koali-color-text-secondary);
+}
+
+.facts dd,
+.overview p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.checks {
+  display: grid;
+  gap: var(--koa-space2);
+  padding-block-start: var(--koa-space2);
+}
+
+.checks > li {
+  display: grid;
+  gap: var(--koa-space1);
+  padding: var(--koa-space2);
+  border-radius: var(--koa-facet-control-radius);
+  background: var(--koali-color-bg-subtle);
+  overflow-wrap: anywhere;
+}
+
+.checks small {
+  color: var(--koali-color-text-secondary);
+}
+
+.sourceList > li {
+  display: grid;
+  gap: var(--koa-space1);
+  padding: var(--koa-space4) clamp(14px, 2vw, 20px);
+}
+
+.sourceList > li + li {
+  border-top: 1px solid var(--koali-color-border-secondary);
+}

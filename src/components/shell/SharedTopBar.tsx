@@ -5,6 +5,7 @@ import {
   InfoCircleOutlined,
   MenuOutlined,
   SearchOutlined,
+  UnorderedListOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import { Button, Space, Typography } from 'antd';
@@ -41,6 +42,8 @@ function WidgetAction({ widget, activeSurfaceId, activeModuleId }: { widget: Top
     return <Typography.Text className={widget.compact_only ? 'koa-widget-compact-only' : undefined} type="secondary">{label}</Typography.Text>;
   }
   if (!resolved) return null;
+  const Icon = widget.kind === 'search' ? SearchOutlined
+    : resolved.route.route_id === 'space_home.tasks' ? UnorderedListOutlined : null;
   const targetSurfaces = admittedSurfaceProfiles(resolved.manifest, state);
   const targetSurfaceId = targetSurfaces.length > 1
     ? resolved.manifest.module_id === activeModuleId
@@ -49,12 +52,13 @@ function WidgetAction({ widget, activeSurfaceId, activeModuleId }: { widget: Top
     : null;
   return (
     <Button
-      className={widget.compact_only ? 'koa-widget-compact-only' : undefined}
+      className={`${Icon ? 'koa-widget-with-icon' : ''} ${widget.compact_only ? 'koa-widget-compact-only' : ''}`}
       type={widget.slot === 'primary' ? 'primary' : 'text'}
-      icon={widget.kind === 'search' ? <SearchOutlined /> : undefined}
+      icon={Icon ? <Icon aria-hidden /> : undefined}
+      aria-label={label}
       onClick={() => router.push(hrefWithKoaliSurface(routeHref(resolved.manifest, resolved.route), targetSurfaceId))}
     >
-      {label}
+      <span className="koa-widget-label">{label}</span>
     </Button>
   );
 }
@@ -105,11 +109,13 @@ export default function SharedTopBar({
   onMenu,
   activeSurfaceId,
   hasSidebar,
+  menuOpen,
   menuButtonRef,
 }: {
   onMenu: () => void;
   activeSurfaceId: string | null;
   hasSidebar: boolean;
+  menuOpen: boolean;
   menuButtonRef: RefObject<HTMLButtonElement>;
 }) {
   const { state } = useShell();
@@ -117,6 +123,9 @@ export default function SharedTopBar({
   const pathname = usePathname();
   const manifest = activeManifest(state, pathname);
   const widgets = visibleTopbarWidgets(state.active_space, manifest, state, activeSurfaceId);
+  const contextTitle = manifest && manifest.module_id !== 'space_home'
+    ? publicLabel(state.active_space, manifest)
+    : state.active_space?.title ?? 'Koali Spaces';
   return (
     <header className="koa-topbar">
       {hasSidebar ? (
@@ -126,6 +135,7 @@ export default function SharedTopBar({
           type="text"
           icon={<MenuOutlined />}
           onClick={onMenu}
+          aria-expanded={menuOpen}
           aria-label={t('shell.open_navigation', 'Ouvrir la navigation du module')}
         />
       ) : null}
@@ -134,7 +144,7 @@ export default function SharedTopBar({
       </div>
       <div className="koa-context-title">
         <Typography.Text strong className="koa-context-title-text">
-          {manifest ? publicLabel(state.active_space, manifest) : state.active_space?.title ?? 'Koali Spaces'}
+          {contextTitle}
         </Typography.Text>
         <ProductSurfaceSelector activeSurfaceId={activeSurfaceId} />
       </div>

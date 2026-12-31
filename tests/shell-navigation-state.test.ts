@@ -3,10 +3,12 @@ import {
   canonicalCurrentHref,
   hrefWithKoaliSurface,
   KOALI_SURFACE_QUERY_PARAM,
+  moduleHomeHref,
   requestedSurfaceId,
   resolvedSurfaceProfile,
   surfaceSelectionIsAddressable,
 } from '@/lib/shell-navigation-state';
+import type { RouteContribution } from '@/types/contracts';
 
 const manifest: any = {
   module_id: 'orgo',
@@ -46,5 +48,32 @@ describe('Koali-owned surface navigation state', () => {
   it('canonicalizes the current URL while preserving non-Koali query data', () => {
     expect(canonicalCurrentHref('/apps/orgo/cases/123', 'filter=open&ks_surface=missing', 'my_work'))
       .toBe('/apps/orgo/cases/123?filter=open&ks_surface=my_work');
+  });
+
+  it('opens the default admitted dashboard and falls back when its route needs the network', () => {
+    const route = (routeId: string, path: string): RouteContribution => ({
+      route_id: routeId,
+      module_id: 'orgo',
+      path,
+      page_ref: path,
+      default_label: routeId,
+      availability: 'always',
+      offline_behavior: 'available',
+      safe_fallback_route_id: null,
+      capability_policy: { required_capabilities: [], denied_behavior: 'access_denied' },
+    });
+    const app = {
+      ...manifest,
+      default_surface_id: 'my_work',
+      routes: [
+        route('orgo.control', '/control'),
+        { ...route('orgo.work', '/work'), availability: 'online_only', safe_fallback_route_id: 'orgo.control' },
+      ],
+    };
+    const state: any = { active_space: null, capabilities: ['orgo.work'], network_state: 'local' };
+
+    expect(moduleHomeHref(app, state)).toBe('/apps/orgo/work?ks_surface=my_work');
+    expect(moduleHomeHref(app, { ...state, network_state: 'offline' })).toBe('/apps/orgo/control?ks_surface=my_work');
+    expect(moduleHomeHref(app, { ...state, capabilities: [] })).toBe('/apps/orgo/control');
   });
 });

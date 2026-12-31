@@ -18,6 +18,7 @@
 | Tâche | Sources | Vérification |
 | --- | --- | --- |
 | Démarrer ou actualiser le workspace | [README](../../README.md#ecosystem-owner-contract-development), [lanceur Windows](../../START_KOALI.cmd), [scripts pnpm](../../package.json) | Choisir le démarrage complet, le shell seul ou l'actualisation de l'état. Relever le profil et les sondes dans `/ecosystem`. |
+| Diagnostiquer le profil déjà démarré | [API de présentation](../15-reference/01-route-index.md#api-de-présentation), [disponibilité](../11-integrations/09-linked-snapshot-components.md#readiness) | Lire `GET /api/ecosystem/status` sur l’adresse annoncée par le lanceur. Relever `state`, `updatedAt` et les sondes requises. Pour le shell lui-même, lire `GET /api/shell-state`. |
 | Modifier le catalogue ou une liaison | [Catalogue actif](../../config/ecosystem.catalog.json), [topologie](../11-integrations/09-linked-snapshot-components.md), `koali.integration.json` du propriétaire | `node --test tests-runtime/ecosystem-linked-snapshot.test.mjs tests-runtime/source-qualification.test.mjs` et `pnpm run validate` pour les contrats de surface concernés. |
 | Interpréter Kor et Akor | [Topologie](../11-integrations/09-linked-snapshot-components.md), contrat et sonde `/health/orgo` de Kor, `run_akor.py --verify-tandem` d'Akor | Vérifier le JSON authentifié de Kor et la qualification hors ligne facultative `PASS_REVIEW_ONLY` d'Akor. Relever le résultat et l'environnement. Une preuve sur appareil ou en classe relève du propriétaire. |
 
