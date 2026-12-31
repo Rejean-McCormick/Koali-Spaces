@@ -36,14 +36,16 @@ function resolveVariables(raw, builtins = {}) {
       result[name] = String(spec ?? '');
       continue;
     }
-    const selected = platformValue(spec);
-    if (selected !== spec && (typeof selected !== 'object' || selected == null)) {
-      result[name] = String(selected ?? '');
-      continue;
-    }
     if (spec.type === 'port') {
       result[name] = String(envInteger(spec.env, spec.default));
       continue;
+    }
+    if (!spec.env && !spec.type) {
+      const selected = platformValue(spec);
+      if (typeof selected !== 'object' || selected == null) {
+        result[name] = String(selected ?? '');
+        continue;
+      }
     }
     const envValue = spec.env ? process.env[spec.env] : undefined;
     const fallback = platformValue(spec.default);

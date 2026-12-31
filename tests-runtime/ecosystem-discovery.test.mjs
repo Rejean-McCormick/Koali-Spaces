@@ -33,6 +33,33 @@ async function writeContract(root, productId, webPort = 4301, apiPort = 8301) {
   }, null, 2));
 }
 
+test('uses the declared test ports for processes and health probes', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'koali-port-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await writeContract(root, 'konnaxion', 21134, 21135);
+  const file = path.join(root, 'koali.integration.json');
+  const raw = JSON.parse(await fs.readFile(file, 'utf8'));
+  raw.variables.apiPort.env = 'KOALI_TEST_API_PORT';
+  raw.variables.webPort.env = 'KOALI_TEST_WEB_PORT';
+  raw.processes = [{id: 'web', command: 'node', args: ['${webPort}'], env: {API: '${apiPort}'}, probeId: 'web'}];
+  await fs.writeFile(file, JSON.stringify(raw));
+  const previous = [process.env.KOALI_TEST_API_PORT, process.env.KOALI_TEST_WEB_PORT];
+  t.after(() => {
+    for (const [index, key] of ['KOALI_TEST_API_PORT','KOALI_TEST_WEB_PORT'].entries()) {
+      if (previous[index] === undefined) delete process.env[key];
+      else process.env[key] = previous[index];
+    }
+  });
+  Object.assign(process.env, {KOALI_TEST_API_PORT:'21131', KOALI_TEST_WEB_PORT:'59702'});
+  const contract = await readIntegrationContract(root, {id:'konnaxion'});
+  assert.equal(contract.embedBase, 'http://127.0.0.1:59702');
+  assert.equal(contract.probes[0].url, 'http://127.0.0.1:21131/health/ready');
+  assert.equal(contract.processes[0].env.API, '21131');
+  assert.deepEqual(contract.processes[0].args, ['59702']);
+  process.env.KOALI_TEST_API_PORT = '99999';
+  await assert.rejects(readIntegrationContract(root, {id:'konnaxion'}), /TCP port/);
+});
+
 function catalog() {
   return {
     schemaVersion: 2,
