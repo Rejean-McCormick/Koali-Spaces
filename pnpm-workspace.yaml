@@ -1,6 +1,17 @@
 packages:
   - '.'
 
+overrides:
+  'cross-spawn@7.0.6': 7.1.1
+  'path-to-regexp@8.2.0': 8.4.2
+  'postcss@8.4.31': 8.5.28
+  'proxy-addr@2.0.7': 2.0.8
+  'semver@6.3.1': 6.3.2
+  'semver@7.8.5': 7.8.6
+  'sharp@0.34.5': 0.35.5
+  'source-map-js@1.2.1': 1.2.2
+  'vite@7.3.6': 7.3.8
+
 # pnpm 10 supply-chain policy:
 # only these transitive packages are allowed to execute install/build scripts.
 onlyBuiltDependencies:
