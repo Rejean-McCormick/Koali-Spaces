@@ -81,7 +81,7 @@ export default function GlobalShell({ children }: PropsWithChildren) {
       className={`koa-frame ${immersive ? 'koa-frame-immersive' : ''} ${hasSidebar ? 'koa-frame-with-sidebar' : 'koa-frame-no-sidebar'}`}
       data-sidebar={hasSidebar ? 'visible' : 'omitted'}
     >
-      {!immersive ? <SkipLinks /> : null}
+      <SkipLinks />
       <div className="koa-module-selector facet-workspace-topbar"><ModuleSelector /></div>
       <div className="koa-topbar-region facet-workspace-topbar">
         <SharedTopBar

@@ -75,6 +75,7 @@
   "surface.immersive": "Immersif",
   "surface.return_to_koali": "Retour à Koali",
   "surface.loading": "Chargement de {label}",
+  "surface.loaded": "Cadre de {label} chargé",
   "surface.timeout_title": "Le chargement de l’application a expiré",
   "surface.timeout_description": "La cible admise n’a pas terminé son chargement dans le délai borné. Koali ne change jamais automatiquement d’origine ou de fournisseur.",
   "surface.retry_application": "Réessayer l’application",

@@ -4,6 +4,8 @@
 
 # Koali Spaces reference implementation
 
+Use Tab twice to open **Explorer la page** (**Explore page** in English) with Enter. The [keyboard guide](docs/ACCESSIBILITY.md) covers the shell, embedded applications and focus restoration.
+
 > **Branch 08 target-system alignment:** see [docs/11-integrations/BRANCH08_CONTROL_PANEL_READINESS.md](docs/11-integrations/BRANCH08_CONTROL_PANEL_READINESS.md) for verified local interoperability tests, explicit authority boundaries, and unresolved deployment gates. This note does not confer release or host permissions.
 
 Reference implementation of the independently versioned Koali Spaces experience layer. The kOA integration protocol identifier remains `koa_spaces`; the public product name is **Koali Spaces**.

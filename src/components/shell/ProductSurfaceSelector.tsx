@@ -33,6 +33,7 @@ export default function ProductSurfaceSelector({
   return (
     <Dropdown
       menu={{
+        selectedKeys: [active.surface_id],
         items: surfaces.map((surface) => ({
           key: surface.surface_id,
           label: t(surface.label_key, surface.label),
@@ -57,7 +58,8 @@ export default function ProductSurfaceSelector({
         type="text"
         size="small"
         className="koa-surface-selector"
-        aria-label={t('shell.surface_selector', 'Sélectionner la surface du produit')}
+        aria-label={`${t('shell.surface_selector', 'Sélectionner la surface du produit')} — ${t(active.label_key, active.label)}`}
+        aria-haspopup="menu"
       >
         {t(active.label_key, active.label)} <DownOutlined />
       </Button>

@@ -94,7 +94,8 @@ export default function ModuleSelector({ compact = false }: { compact?: boolean 
         <Button
           type="text"
           className={`koa-module-selector-button ${compact ? 'is-compact' : ''}`}
-          aria-label={t('shell.module_selector', 'Sélectionner le produit actif')}
+          aria-label={`${t('shell.module_selector', 'Sélectionner le produit actif')} — ${active ? publicLabel(state.active_space, active) : 'Koali Spaces'}`}
+          aria-haspopup="menu"
         >
           <span className="koa-module-selector-content">
             {activeAttention ? <Badge status={activeAttention} /> : null}

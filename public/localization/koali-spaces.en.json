@@ -75,6 +75,7 @@
   "surface.immersive": "Immersive",
   "surface.return_to_koali": "Return to Koali",
   "surface.loading": "Loading {label}",
+  "surface.loaded": "{label} frame loaded",
   "surface.timeout_title": "Application loading timed out",
   "surface.timeout_description": "The admitted target did not finish loading within the bounded timeout. Koali never switches origins or providers automatically.",
   "surface.retry_application": "Retry application",

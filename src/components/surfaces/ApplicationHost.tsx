@@ -100,7 +100,7 @@ export default function ApplicationHost({ descriptor }: { descriptor: SurfaceDes
       data-module-id={descriptor.moduleId}
       data-accent-token={descriptor.presentation.accentTokenRef ?? ''}
       data-render-state={renderState}
-      aria-label={`${descriptor.presentation.label} application surface`}
+      aria-label={descriptor.presentation.label}
       style={hostStyle}
     >
       {/* Keep this node mounted while immersive so focus can return to the exact
@@ -110,6 +110,7 @@ export default function ApplicationHost({ descriptor }: { descriptor: SurfaceDes
         {descriptor.presentation.immersiveAllowed ? (
           <Button
             type="text"
+            tabIndex={immersive ? -1 : undefined}
             icon={<ExpandOutlined />}
             onClick={(event) => enterImmersive(descriptor.moduleId, event.currentTarget)}
           >
@@ -120,9 +121,16 @@ export default function ApplicationHost({ descriptor }: { descriptor: SurfaceDes
 
       {descriptor.status.runtime === 'degraded' ? <SurfaceStatusView descriptor={descriptor} /> : null}
 
+      <div role="status" className="koali-announcement">
+        {frameLoading
+          ? t('surface.loading', 'Chargement de {label}').replace('{label}', descriptor.presentation.label)
+          : frameLoaded
+            ? t('surface.loaded', 'Cadre de {label} chargé').replace('{label}', descriptor.presentation.label)
+            : null}
+      </div>
       <div className="koali-application-frame-wrap" aria-busy={frameLoading}>
         {frameLoading ? (
-          <div className="koali-application-loading" aria-live="polite">
+          <div className="koali-application-loading" aria-hidden="true">
             <Spin />
             <span>{t('surface.loading', 'Chargement de {label}').replace('{label}', descriptor.presentation.label)}</span>
           </div>

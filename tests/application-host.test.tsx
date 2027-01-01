@@ -44,8 +44,11 @@ describe('ApplicationHost', () => {
     const host = view.container.querySelector('.koali-application-host');
     const frame = view.getByTitle('Demo app');
     expect(host).toHaveAttribute('data-render-state', 'loading');
+    const status = host?.querySelector('.koali-announcement');
+    expect(status).toHaveTextContent('Chargement de Demo');
     fireEvent.load(frame);
     expect(host).toHaveAttribute('data-render-state', 'ready');
+    expect(status).toHaveTextContent('Cadre de Demo chargé');
   });
 
   it('keeps retry chrome hidden while healthy and exposes recovery after an embed error', () => {
